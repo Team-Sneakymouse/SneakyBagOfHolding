@@ -3,6 +3,7 @@ package com.sneakybagofholding.storage
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.sneakybagofholding.SneakyBagOfHolding
+import com.sneakybagofholding.config.ItemIdFixes
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import java.io.File
@@ -63,12 +64,15 @@ class PlayerDataStore(private val plugin: SneakyBagOfHolding) {
     private fun load(uuid: UUID): PlayerData {
         val dashedFile = fileFor(uuid)
         if (dashedFile.exists()) {
-            return readFile(dashedFile, uuid)
+            val data = readFile(dashedFile, uuid)
+            if (ItemIdFixes.migrate(data.stored, data.autopickup)) markDirty(uuid)
+            return data
         }
         // Migrated files from MagicSpells may use undashed UUID filenames
         val undashedFile = fileForUndashed(uuid)
         if (undashedFile.exists()) {
             val data = readFile(undashedFile, uuid)
+            ItemIdFixes.migrate(data.stored, data.autopickup)
             markDirty(uuid)
             return data
         }

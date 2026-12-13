@@ -225,8 +225,8 @@ class ConfigManager(private val plugin: SneakyBagOfHolding) {
     private fun loadItems(config: FileConfiguration): Map<String, ItemDefinition> {
         val globalItemDefault = settings.defaultItemCapacity
         val section = config.getConfigurationSection("items") ?: return emptyMap()
-        return section.getKeys(false).associateWith { id ->
-            val item = section.getConfigurationSection(id)!!
+        return ItemIdFixes.apply(section.getKeys(false)).associate { (configId, id) ->
+            val item = section.getConfigurationSection(configId)!!
             val displaySection = item.getConfigurationSection("display")
             val display = if (displaySection != null) {
                 val onSection = displaySection.getConfigurationSection("autopickup-on")
@@ -249,7 +249,7 @@ class ConfigManager(private val plugin: SneakyBagOfHolding) {
                 defaultCapacity = resolveCapacity(item, "default-capacity", globalItemDefault),
                 soulbound = item.getBoolean("soulbound", false),
                 display = display
-            )
+            ).let { id to it }
         }
     }
 
