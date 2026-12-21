@@ -75,7 +75,7 @@ open class SneakyBagOfHolding : JavaPlugin() {
         server.pluginManager.registerEvents(PlayerDataListener(playerDataStore), this)
         server.pluginManager.registerEvents(SneakyItemsHookListener(this), this)
 
-        playerDataStore.startAutoSave()
+        playerDataStore.startAutoSave(this)
 
         // SneakyItems may enable after us; hook now or when PluginEnableEvent fires
         if (!magicItemResolver.initialize()) {
@@ -93,7 +93,7 @@ open class SneakyBagOfHolding : JavaPlugin() {
             menuService.closeAllMenus()
         }
         if (::playerDataStore.isInitialized) {
-            playerDataStore.saveDirty()
+            playerDataStore.close()
         }
         logger.info("SneakyBagOfHolding disabled.")
     }

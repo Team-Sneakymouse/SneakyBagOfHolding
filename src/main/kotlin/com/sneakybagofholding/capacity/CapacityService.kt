@@ -61,8 +61,10 @@ class CapacityService(
     fun getStored(playerId: UUID, itemId: String): Int =
         playerDataStore.get(playerId).getStored(itemId)
 
-    fun remaining(playerId: UUID, itemId: String): Int =
-        (effectiveMax(playerId, itemId) - getStored(playerId, itemId)).coerceAtLeast(0)
+    fun remaining(playerId: UUID, itemId: String): Int {
+        if (!playerDataStore.canSave(playerId)) return 0
+        return (effectiveMax(playerId, itemId) - getStored(playerId, itemId)).coerceAtLeast(0)
+    }
 
     fun remaining(player: Player, itemId: String): Int = remaining(player.uniqueId, itemId)
 

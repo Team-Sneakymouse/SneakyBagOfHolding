@@ -204,6 +204,8 @@ GitHub Actions builds and publishes on every push to `main`, using the version d
 
 Player data: `plugins/SneakyBagOfHolding/data/<uuid-with-dashes>.json`
 
+A file that is empty or damaged is kept as `<uuid>.json.damaged-<time>` and the player starts with an empty bag; the console logs it. To restore it, repair the file and rename it back while the player is offline.
+
 ```json
 {
   "stored": { "item-banana": 42 },
