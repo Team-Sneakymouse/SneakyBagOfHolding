@@ -20,7 +20,7 @@ import com.sneakybagofholding.storage.PlayerDataStore
 import org.bukkit.plugin.ServicePriority
 import org.bukkit.plugin.java.JavaPlugin
 
-class SneakyBagOfHolding : JavaPlugin() {
+open class SneakyBagOfHolding : JavaPlugin() {
 
     lateinit var configManager: ConfigManager
         private set

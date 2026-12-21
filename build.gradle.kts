@@ -173,6 +173,14 @@ dependencies {
     compileOnly("io.github.team-sneakymouse:sneakyitems:2026.11.08-edc6088f8201")
     implementation("org.jetbrains.kotlin:kotlin-stdlib:2.3.0")
     implementation("com.google.code.gson:gson:2.10.1")
+
+    testImplementation("io.papermc.paper:paper-api:26.2.build.+")
+    testImplementation("io.github.team-sneakymouse:sneakyutils:2026.10.18-657d452bd6f4")
+    testImplementation("io.github.team-sneakymouse:sneakyitems:2026.11.08-edc6088f8201")
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v26.2:4.117.0")
+    testImplementation("org.mockito:mockito-core:5.23.0")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 kotlin {
@@ -196,6 +204,10 @@ tasks {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_25)
         }
+    }
+
+    test {
+        useJUnitPlatform()
     }
 
     // Fat plugin JAR (kotlin-stdlib + gson bundled) — also what Maven publishes.
