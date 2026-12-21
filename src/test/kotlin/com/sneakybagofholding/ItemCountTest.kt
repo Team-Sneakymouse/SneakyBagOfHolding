@@ -4,14 +4,18 @@ import com.sneakybagofholding.capacity.CapacityService
 import com.sneakybagofholding.config.ItemDefinition
 import com.sneakybagofholding.gui.BagInventoryHolder
 import com.sneakybagofholding.gui.MenuService
+import com.sneakybagofholding.listener.AutoPickupListener
 import com.sneakybagofholding.registry.ItemRegistry
 import com.sneakybagofholding.service.BagService
 import org.bukkit.Material
+import org.bukkit.entity.Item
+import org.bukkit.event.entity.EntityPickupItemEvent
 import org.bukkit.event.inventory.DragType
 import org.bukkit.event.inventory.InventoryDragEvent
 import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -19,7 +23,9 @@ import org.mockbukkit.mockbukkit.MockBukkit
 import org.mockbukkit.mockbukkit.ServerMock
 import org.mockbukkit.mockbukkit.entity.PlayerMock
 import org.mockito.ArgumentMatchers.any
+import org.mockito.Mockito.doReturn
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.spy
 import org.mockito.Mockito.`when`
 
 /** The items a player owns (bag, inventory, cursor, ground) add up to the same count before and after each action. */
@@ -30,6 +36,7 @@ class ItemCountTest {
     private lateinit var player: PlayerMock
     private lateinit var bagService: BagService
     private lateinit var menus: MenuService
+    private lateinit var pickups: AutoPickupListener
 
     @BeforeEach
     fun setUp() {
@@ -44,6 +51,7 @@ class ItemCountTest {
         val capacity = CapacityService(plugin.configManager, registry, store)
         bagService = BagService(registry, plugin.magicItemResolver, capacity, store)
         menus = MenuService(plugin.configManager, registry, plugin.magicItemResolver, capacity, bagService, store)
+        pickups = AutoPickupListener(plugin.configManager, registry, bagService)
         player = server.addPlayer()
     }
 
@@ -75,6 +83,36 @@ class ItemCountTest {
         }
         assertEquals(0, stored())
         assertEquals(20, player.itemOnCursor.amount)
+    }
+
+    @Test
+    fun autolootAlsoStoresWhatTheInventoryHasNoRoomFor() {
+        bagService.toggleAutopickup(player, APPLE)
+        val ground = groundItem(4)
+        val event = EntityPickupItemEvent(player, ground, 16)
+        pickups.onEntityPickupItem(event)
+        assertEquals(20, stored())
+        assertTrue(event.isCancelled)
+        assertTrue(ground.isDead)
+    }
+
+    @Test
+    fun autolootLeavesTheRestOnTheGroundWhenTheBagIsFull() {
+        bagService.toggleAutopickup(player, APPLE)
+        bagService.depositDirect(player, APPLE, 97)
+        val ground = groundItem(4)
+        val event = EntityPickupItemEvent(player, ground, 16)
+        pickups.onEntityPickupItem(event)
+        assertEquals(100, stored())
+        assertFalse(event.isCancelled)
+        assertEquals(17, ground.itemStack.amount)
+    }
+
+    /** MockBukkit has no `getThrower`, so that one answer is stubbed. */
+    private fun groundItem(amount: Int): Item {
+        val item = spy(player.world.dropItem(player.location, ItemStack(Material.APPLE, amount)))
+        doReturn(null).`when`(item).thrower
+        return item
     }
 
     private fun stored() = bagService.getStoredAmount(player, APPLE)

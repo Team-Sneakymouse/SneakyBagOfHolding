@@ -10,7 +10,6 @@ import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.Particle
 import org.bukkit.event.entity.EntityPickupItemEvent
-import org.bukkit.inventory.ItemStack
 
 /**
  * Converts world item pickups into bag storage when per-item autopickup is enabled.
@@ -36,8 +35,9 @@ class AutoPickupListener(
 
         val item = itemEntity.itemStack
         if (itemRegistry.resolveItemId(item) == null) return
-        val amount = item.amount
-        val absorbed = bagService.absorbPickup(player, item)
+        // During the event the ground stack only holds what fits in the inventory; the event has the rest.
+        val amount = item.amount + event.remaining
+        val absorbed = bagService.absorbPickup(player, item.asQuantity(amount))
         if (absorbed <= 0) return
         
         settings.audio.pickup?.play(player)
@@ -48,9 +48,7 @@ class AutoPickupListener(
             event.item.remove()
             event.isCancelled = true
         } else {
-            event.item.itemStack = ItemStack(item.type, remaining).apply {
-                itemMeta = item.itemMeta
-            }
+            event.item.itemStack = item.asQuantity(remaining)
         }
     }
 }
