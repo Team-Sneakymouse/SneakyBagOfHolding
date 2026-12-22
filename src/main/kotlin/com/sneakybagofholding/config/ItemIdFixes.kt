@@ -7,6 +7,7 @@ package com.sneakybagofholding.config
  *   mapped to the real item id. If the config already lists the real id, the old entry is dropped
  *   so the item shows only once.
  * - [HIDDEN]: ids that duplicate another entry and that players never get.
+ * - [ADDED]: items every bag holds even when the server's config doesn't list them.
  */
 object ItemIdFixes {
 
@@ -20,6 +21,12 @@ object ItemIdFixes {
 
     /** "muk Pie": a valueless copy of Muk Pie that nothing hands out. */
     val HIDDEN: Set<String> = setOf("item-mukpiebroken")
+
+    /**
+     * Item id to its categories. A config entry with the same id wins.
+     * SneakyBags' Bag Expander: SneakyChristmas puts 5 of them in every player's bag.
+     */
+    val ADDED: Map<String, List<String>> = mapOf("item-bagexpander" to listOf("other"))
 
     /**
      * Applies [RENAMED] and [HIDDEN] to config item ids, keeping config order.

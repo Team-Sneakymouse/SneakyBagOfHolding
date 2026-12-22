@@ -225,7 +225,7 @@ class ConfigManager(private val plugin: SneakyBagOfHolding) {
     private fun loadItems(config: FileConfiguration): Map<String, ItemDefinition> {
         val globalItemDefault = settings.defaultItemCapacity
         val section = config.getConfigurationSection("items") ?: return emptyMap()
-        return ItemIdFixes.apply(section.getKeys(false)).associate { (configId, id) ->
+        val listed = ItemIdFixes.apply(section.getKeys(false)).associate { (configId, id) ->
             val item = section.getConfigurationSection(configId)!!
             val displaySection = item.getConfigurationSection("display")
             val display = if (displaySection != null) {
@@ -251,6 +251,12 @@ class ConfigManager(private val plugin: SneakyBagOfHolding) {
                 display = display
             ).let { id to it }
         }
+        val added = ItemIdFixes.ADDED.filterKeys { it !in listed }.mapValues { (id, itemCategories) ->
+            // always in some category: an item in none can't be taken out through the menu
+            val shownIn = itemCategories.filter { it in categories }.ifEmpty { listOfNotNull(categories.keys.firstOrNull()) }
+            ItemDefinition(id, shownIn, globalItemDefault, display = null)
+        }
+        return listed + added
     }
 
     /**
