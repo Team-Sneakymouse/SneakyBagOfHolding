@@ -16,6 +16,11 @@ dependencies:
       load: BEFORE
       required: true
       join-classpath: true
+    # The Mining Satchel perk: more room for stone, ore and rocks.
+    SneakyLeveling:
+      load: BEFORE
+      required: false
+      join-classpath: true
 
 # Commands are registered in code via JavaPlugin#registerCommand (Paper plugins).
 

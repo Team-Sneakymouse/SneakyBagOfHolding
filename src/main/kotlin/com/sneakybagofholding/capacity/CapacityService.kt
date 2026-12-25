@@ -10,7 +10,7 @@ import java.util.UUID
 /**
  * Computes stacked storage capacity: per-item base plus each category's bonus.
  *
- * `effectiveMax(item) = itemCapacity + sum(categoryCapacity(c) for c in item.categories) + globalCapacity`
+ * `effectiveMax(item) = itemCapacity + sum(categoryCapacity(c) for c in item.categories) + globalCapacity + MiningSatchel`
  */
 class CapacityService(
     private val configManager: ConfigManager,
@@ -53,6 +53,7 @@ class CapacityService(
         for (categoryId in item.categories) {
             total += getCategoryCapacity(playerId, categoryId)
         }
+        total += MiningSatchel.bonus(playerId, itemId)
         return total.coerceAtLeast(0)
     }
 

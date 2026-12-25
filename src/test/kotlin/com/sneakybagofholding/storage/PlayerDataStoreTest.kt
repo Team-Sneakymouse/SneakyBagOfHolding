@@ -109,6 +109,39 @@ class PlayerDataStoreTest {
         assertTrue(file.isDirectory)
     }
 
+    /** Files as the versions before the save thread wrote them, with and without a global capacity and dashes in the name. */
+    @Test
+    fun bagsSavedByOlderVersionsStillLoadAndKeepEverything() {
+        val body = """
+            "stored": {
+              "item-acorn": 106,
+              "$APPLE": 7
+            },
+            "autopickup": {
+              "item-acorn": true
+            },
+            "itemCapacity": {
+              "item-acorn": 500
+            },
+            "categoryCapacity": {
+              "food": 64
+            }"""
+        val undashed = File(folder, "${uuid.toString().replace("-", "")}.json")
+        for (old in listOf(file, undashed)) for (global in listOf(null, 32)) {
+            folder.listFiles()!!.forEach { it.delete() }
+            old.writeText("{$body${if (global == null) "" else ",\n\"globalCapacity\": $global"}\n}")
+            val expected = PlayerData(
+                mutableMapOf("item-acorn" to 106, APPLE to 7), mutableMapOf("item-acorn" to true),
+                mutableMapOf("item-acorn" to 500), mutableMapOf("food" to 64), global,
+            )
+            store().apply {
+                assertEquals(expected, get(uuid))
+                markDirty(uuid)
+            }.close()
+            assertEquals(expected, store().get(uuid))
+        }
+    }
+
     private companion object {
         const val APPLE = "item-apple"
     }

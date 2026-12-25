@@ -9,6 +9,7 @@ Paper plugin that replaces the MagicSpells-based Bag of Holding with config-driv
 - Store MagicSpells items virtually per player (UUID JSON files)
 - **Categories** with optional hub icons (categories without `menu-icon` still affect capacity)
 - **Stacked capacity**: `effectiveMax = itemCapacity + sum(categoryCapacity for each category) + globalCapacity`
+- **Mining Satchel** (SneakyLeveling's Mining perk, optional): 1,000 more of every stone, ore and rock per level (`capacity/MiningSatchel.kt`)
 - Category browser: deposit, withdraw, toggle autopickup (F / swap offhand); optional enchant glint when autopickup is on
 - **Autoloot refill**: when autopickup is on and the placing hand holds at least 50 of a configured magic item, placing that block withdraws 1 from bag storage back into the hand (only when the hand actually consumed that magic item)
 - Hub menu: open categories, drag-drop or shift-click deposit
