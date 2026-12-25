@@ -171,8 +171,12 @@ dependencies {
     compileOnly("io.papermc.paper:paper-api:26.2.build.+")
     compileOnly("io.github.team-sneakymouse:sneakyutils:2026.10.18-657d452bd6f4")
     compileOnly("io.github.team-sneakymouse:sneakyitems:2026.11.08-edc6088f8201")
+    // Optional at runtime: only capacity/MiningSatchel touches it.
+    compileOnly("io.github.team-sneakymouse:sneakyleveling:2026.12.23-80f52ea166c2") { isTransitive = false }
     implementation("org.jetbrains.kotlin:kotlin-stdlib:2.3.0")
     implementation("com.google.code.gson:gson:2.10.1")
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 kotlin {
@@ -190,6 +194,10 @@ tasks {
         filesMatching("paper-plugin.yml") {
             expand("version" to project.version.toString())
         }
+    }
+
+    test {
+        useJUnitPlatform()
     }
 
     compileKotlin {
