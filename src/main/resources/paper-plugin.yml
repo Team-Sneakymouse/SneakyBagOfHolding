@@ -16,9 +16,11 @@ dependencies:
       load: BEFORE
       required: true
       join-classpath: true
-    # The Mining Satchel perk: more room for stone, ore and rocks.
+    # The Mining Satchel perk: more room for stone, ore and rocks. MagicSpells loads after this plugin and SneakyLeveling
+    # after MagicSpells: BEFORE would close the circle and keep the server from starting. MiningSatchel only looks
+    # SneakyLeveling up when it's used.
     SneakyLeveling:
-      load: BEFORE
+      load: OMIT
       required: false
       join-classpath: true
 
