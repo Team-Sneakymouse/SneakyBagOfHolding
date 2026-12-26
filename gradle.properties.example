@@ -2,7 +2,7 @@
 # Never commit real credentials.
 
 # --- sneakyrp Maven (Reposilite) ---
-# https://maven.sneakyrp.com/releases
+# https://maven.sneakyrp.com/sneakymouse
 # sneakyrpUsername is the token name; sneakyrpPassword is the generated secret.
 sneakyrpUsername=YOUR_UPLOAD_USERNAME
 sneakyrpPassword=YOUR_UPLOAD_TOKEN

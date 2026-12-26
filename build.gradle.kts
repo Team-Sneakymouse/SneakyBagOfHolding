@@ -26,7 +26,7 @@ version = providers.exec {
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
-    maven("https://maven.sneakyrp.com/releases")
+    maven("https://maven.sneakyrp.com/sneakymouse")
 }
 
 /**
@@ -175,7 +175,13 @@ dependencies {
     compileOnly("io.github.team-sneakymouse:sneakyleveling:2026.12.23-80f52ea166c2") { isTransitive = false }
     implementation("org.jetbrains.kotlin:kotlin-stdlib:2.3.0")
     implementation("com.google.code.gson:gson:2.10.1")
+
+    testImplementation("io.papermc.paper:paper-api:26.2.build.+")
+    testImplementation("io.github.team-sneakymouse:sneakyutils:2026.10.18-657d452bd6f4")
+    testImplementation("io.github.team-sneakymouse:sneakyitems:2026.11.08-edc6088f8201")
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v26.2:4.117.0")
+    testImplementation("org.mockito:mockito-core:5.23.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -296,7 +302,7 @@ publishing {
     repositories {
         maven {
             name = "sneakyrp"
-            url = uri("https://maven.sneakyrp.com/releases")
+            url = uri("https://maven.sneakyrp.com/sneakymouse")
             credentials(PasswordCredentials::class)
             authentication {
                 create<org.gradle.authentication.http.BasicAuthentication>("basic")

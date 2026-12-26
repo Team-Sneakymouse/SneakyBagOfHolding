@@ -185,7 +185,7 @@ sneakyrpUsername=YOUR_UPLOAD_USERNAME
 sneakyrpPassword=YOUR_UPLOAD_TOKEN
 ```
 
-Publishing targets `https://maven.sneakyrp.com/releases`. For Reposilite, `sneakyrpUsername` is the token name (the name used when generating it), and `sneakyrpPassword` is its generated secret. The build uses HTTP Basic authentication. Never commit the token or pass it on the command line.
+Publishing targets `https://maven.sneakyrp.com/sneakymouse`. For Reposilite, `sneakyrpUsername` is the token name (the name used when generating it), and `sneakyrpPassword` is its generated secret. The build uses HTTP Basic authentication. Never commit the token or pass it on the command line.
 
 Once configured, publish with:
 
@@ -204,6 +204,8 @@ GitHub Actions builds and publishes on every push to `main`, using the version d
 ## Data files
 
 Player data: `plugins/SneakyBagOfHolding/data/<uuid-with-dashes>.json`
+
+A file that is empty or damaged is kept as `<uuid>.json.damaged-<time>` and the player starts with an empty bag; the console logs it. To restore it, repair the file and rename it back while the player is offline.
 
 ```json
 {

@@ -20,7 +20,7 @@ import com.sneakybagofholding.storage.PlayerDataStore
 import org.bukkit.plugin.ServicePriority
 import org.bukkit.plugin.java.JavaPlugin
 
-class SneakyBagOfHolding : JavaPlugin() {
+open class SneakyBagOfHolding : JavaPlugin() {
 
     lateinit var configManager: ConfigManager
         private set
@@ -75,7 +75,7 @@ class SneakyBagOfHolding : JavaPlugin() {
         server.pluginManager.registerEvents(PlayerDataListener(playerDataStore), this)
         server.pluginManager.registerEvents(SneakyItemsHookListener(this), this)
 
-        playerDataStore.startAutoSave()
+        playerDataStore.startAutoSave(this)
 
         // SneakyItems may enable after us; hook now or when PluginEnableEvent fires
         if (!magicItemResolver.initialize()) {
@@ -93,7 +93,7 @@ class SneakyBagOfHolding : JavaPlugin() {
             menuService.closeAllMenus()
         }
         if (::playerDataStore.isInitialized) {
-            playerDataStore.saveDirty()
+            playerDataStore.close()
         }
         logger.info("SneakyBagOfHolding disabled.")
     }

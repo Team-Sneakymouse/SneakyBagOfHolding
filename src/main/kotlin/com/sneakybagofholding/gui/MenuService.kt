@@ -488,14 +488,21 @@ class MenuService(
         }
 
         event.isCancelled = true
-        val cursor = event.oldCursor.clone()
-        if (cursor.type.isAir) return
+        val dragged = event.oldCursor.clone()
+        if (dragged.type.isAir) return
+        // The server puts the old cursor back after a cancelled drag, so only take from the cursor once that is done.
+        Bukkit.getScheduler().runTask(plugin, Runnable { depositDragged(player, holder, dragged) })
+    }
+
+    private fun depositDragged(player: Player, holder: BagInventoryHolder, dragged: ItemStack) {
+        if (!player.isOnline || player.openInventory.topInventory.holder !== holder) return
+        val cursor = player.itemOnCursor.clone()
+        if (!cursor.isSimilar(dragged)) return
         val deposited = bagService.depositFromCursor(player, cursor)
-        if (deposited > 0) {
-            configManager.getSettings().audio.deposit?.play(player)
-            event.view.setCursor(if (cursor.amount > 0) cursor else ItemStack(Material.AIR))
-            refreshAfterDeposit(player, holder)
-        }
+        if (deposited <= 0) return
+        configManager.getSettings().audio.deposit?.play(player)
+        player.setItemOnCursor(if (cursor.amount > 0) cursor else ItemStack(Material.AIR))
+        refreshAfterDeposit(player, holder)
     }
 
     @EventHandler
