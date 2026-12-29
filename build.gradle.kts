@@ -169,7 +169,7 @@ fun resolveRunServerPluginJars(): List<File> {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.2.build.+")
-    compileOnly("io.github.team-sneakymouse:sneakyutils:2026.10.18-657d452bd6f4")
+    compileOnly("io.github.team-sneakymouse:sneakyutils:2026.12.29-e30f0f38efa6")
     compileOnly("io.github.team-sneakymouse:sneakyitems:2026.11.08-edc6088f8201")
     // Optional at runtime: only capacity/MiningSatchel touches it.
     compileOnly("io.github.team-sneakymouse:sneakyleveling:2026.12.23-80f52ea166c2") { isTransitive = false }
@@ -177,7 +177,7 @@ dependencies {
     implementation("com.google.code.gson:gson:2.10.1")
 
     testImplementation("io.papermc.paper:paper-api:26.2.build.+")
-    testImplementation("io.github.team-sneakymouse:sneakyutils:2026.10.18-657d452bd6f4")
+    testImplementation("io.github.team-sneakymouse:sneakyutils:2026.12.29-e30f0f38efa6")
     testImplementation("io.github.team-sneakymouse:sneakyitems:2026.11.08-edc6088f8201")
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
     testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v26.2:4.117.0")

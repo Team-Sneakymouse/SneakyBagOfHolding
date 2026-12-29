@@ -12,11 +12,14 @@ import com.sneakybagofholding.listener.AutoPickupListener
 import com.sneakybagofholding.listener.BlockPlaceAutoRefillListener
 import com.sneakybagofholding.listener.PlayerDataListener
 import com.sneakybagofholding.listener.SneakyItemsHookListener
+import com.sneakyutils.handouts.Handouts
 import org.bukkit.Bukkit
+import org.bukkit.Particle
 import com.sneakybagofholding.registry.ItemRegistry
 import com.sneakybagofholding.registry.MagicItemResolver
 import com.sneakybagofholding.service.BagService
 import com.sneakybagofholding.storage.PlayerDataStore
+import org.bukkit.entity.Player
 import org.bukkit.plugin.ServicePriority
 import org.bukkit.plugin.java.JavaPlugin
 
@@ -56,6 +59,9 @@ open class SneakyBagOfHolding : JavaPlugin() {
             this,
             ServicePriority.Normal,
         )
+        Handouts.bag { player, stack ->
+            bagService.storeHandout(player, stack).also { if (it > 0) runCatching { showStored(player) } } // stored by now: throwing would hand it out twice
+        }
         menuService = MenuService(
             configManager,
             itemRegistry,
@@ -88,6 +94,7 @@ open class SneakyBagOfHolding : JavaPlugin() {
     }
 
     override fun onDisable() {
+        Handouts.bag(null)
         Bukkit.getServicesManager().unregisterAll(this)
         if (::menuService.isInitialized) {
             menuService.closeAllMenus()
@@ -106,6 +113,10 @@ open class SneakyBagOfHolding : JavaPlugin() {
         itemRegistry.reload()
         menuService.closeAllMenus()
     }
+
+    /** The sparkle of a pickup, without its sound: whoever hands something over makes their own. */
+    private fun showStored(player: Player) =
+        player.spawnParticle(Particle.WITCH, player.location.add(0.0, 1.0, 0.0), 5, 0.1, 0.1, 0.1, 0.1)
 
     private fun retrySneakyItemsHook() {
         if (magicItemResolver.isAvailable()) return
