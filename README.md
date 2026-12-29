@@ -12,6 +12,7 @@ Paper plugin that replaces the MagicSpells-based Bag of Holding with config-driv
 - **Mining Satchel** (SneakyLeveling's Mining perk, optional): 1,000 more of every stone, ore and rock per level (`capacity/MiningSatchel.kt`)
 - Category browser: deposit, withdraw, toggle autopickup (F / swap offhand); optional enchant glint when autopickup is on
 - **Autoloot refill**: when autopickup is on and the placing hand holds at least 50 of a configured magic item, placing that block withdraws 1 from bag storage back into the hand (only when the hand actually consumed that magic item)
+- **Harvests and loot**: when autopickup is on, what other plugins hand over through SneakyUtils' `Handouts` goes into the bag first, as far as it has room. Only items that come back out exactly as they went in: never a stamped or renamed copy. Needs SneakyUtils `2026.12.29-e30f0f38efa6` or newer; the plugin doesn't start with an older one
 - Hub menu: open categories, drag-drop or shift-click deposit
 - Admin commands for capacity overrides and stored amounts
 - Config reload without restart

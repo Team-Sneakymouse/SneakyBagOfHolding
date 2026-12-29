@@ -257,6 +257,19 @@ class BagService(
         return absorbed
     }
 
+    /**
+     * A harvest or loot another plugin is about to hand over (SneakyUtils' `Handouts`): stores it like a pickup. Only
+     * what the bag gives back exactly as it was goes in, so never a stamped or renamed copy.
+     * @return amount stored; [stack] isn't changed
+     */
+    fun storeHandout(player: Player, stack: ItemStack): Int {
+        val itemId = resolveItemIdForApi(stack) ?: return 0
+        if (!isAutopickupEnabled(player, itemId)) return 0
+        // as a withdrawal would give it, binding included
+        if (createItemStack(itemId, 1, player)?.isSimilar(stack) != true) return 0
+        return depositDirect(player, itemId, stack.amount)
+    }
+
     private fun removeFromInventory(player: Player, itemId: String, maxAmount: Int): Int {
         var remaining = maxAmount
         val contents = player.inventory.contents ?: return 0
