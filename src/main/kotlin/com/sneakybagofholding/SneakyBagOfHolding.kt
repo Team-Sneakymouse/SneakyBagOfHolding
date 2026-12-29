@@ -78,7 +78,7 @@ open class SneakyBagOfHolding : JavaPlugin() {
         server.pluginManager.registerEvents(menuService, this)
         server.pluginManager.registerEvents(AutoPickupListener(configManager, itemRegistry, bagService), this)
         server.pluginManager.registerEvents(BlockPlaceAutoRefillListener(itemRegistry, bagService), this)
-        server.pluginManager.registerEvents(PlayerDataListener(playerDataStore), this)
+        server.pluginManager.registerEvents(PlayerDataListener(this, playerDataStore), this)
         server.pluginManager.registerEvents(SneakyItemsHookListener(this), this)
 
         playerDataStore.startAutoSave(this)

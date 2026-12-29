@@ -2,19 +2,24 @@ package com.sneakybagofholding
 
 import com.sneakybagofholding.capacity.CapacityService
 import com.sneakybagofholding.config.ItemDefinition
+import com.sneakybagofholding.listener.PlayerDataListener
 import com.sneakybagofholding.registry.ItemRegistry
 import com.sneakybagofholding.registry.MagicItemResolver
 import com.sneakybagofholding.service.BagService
 import com.sneakybagofholding.storage.PlayerDataStore
 import com.sneakyutils.handouts.Handouts
 import com.sneakyutils.util.io.AtomicFiles
+import net.kyori.adventure.text.Component
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
+import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotSame
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -37,12 +42,14 @@ class HandoutTest {
     private lateinit var player: PlayerMock
     private lateinit var store: PlayerDataStore
     private lateinit var bag: BagService
+    private lateinit var registry: ItemRegistry
+    private lateinit var plugin: SneakyBagOfHolding
 
     @BeforeEach
     fun setUp() {
         server = MockBukkit.mock()
-        val plugin = MockBukkit.load(SneakyBagOfHolding::class.java)
-        val registry = mock(ItemRegistry::class.java)
+        plugin = MockBukkit.load(SneakyBagOfHolding::class.java)
+        registry = mock(ItemRegistry::class.java)
         `when`(registry.getItem(GRAPES)).thenReturn(ItemDefinition(id = GRAPES, categories = emptyList(), defaultCapacity = 100, display = null))
         `when`(registry.isRegistered(GRAPES)).thenReturn(true)
         `when`(registry.resolveItemId(any(ItemStack::class.java) ?: grapes(1))).thenAnswer {
@@ -101,6 +108,32 @@ class HandoutTest {
         assertEquals(0, bag.storeHandout(player, stamped))
         assertEquals(0, bag.storeHandout(player, ItemStack(Material.DIAMOND, 3)))
         assertEquals(0, stored())
+    }
+
+    @Test
+    fun `an unbound copy stays out when the bag would give it back bound`() {
+        `when`(registry.getItem(GRAPES))
+            .thenReturn(ItemDefinition(id = GRAPES, categories = emptyList(), defaultCapacity = 100, display = null, soulbound = true))
+        bag.toggleAutopickup(player, GRAPES)
+        Handouts.give(player, grapes(20))
+        assertWent(bag = 0, inventory = 20)
+    }
+
+    @Test
+    fun `the bag stays open for what is handed over while they quit, and rejoining at once keeps it`() {
+        val listener = PlayerDataListener(plugin, store)
+        bag.toggleAutopickup(player, GRAPES)
+        val open = store.get(player)
+        val quit = PlayerQuitEvent(player, null as Component?, PlayerQuitEvent.QuitReason.DISCONNECTED)
+        listener.onQuit(quit)
+        Handouts.give(player, grapes(20))
+        server.scheduler.performOneTick()
+        assertSame(open, store.get(player), "still online: not let go of")
+        listener.onQuit(quit)
+        player.disconnect()
+        server.scheduler.performOneTick()
+        assertNotSame(open, store.get(player.uniqueId))
+        assertEquals(20, stored())
     }
 
     @Test
