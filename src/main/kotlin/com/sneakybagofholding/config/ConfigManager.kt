@@ -40,7 +40,8 @@ class ConfigManager(private val plugin: SneakyBagOfHolding) {
         val config = plugin.config
         settings = loadSettings(config)
         categories = loadCategories(config)
-        items = loadItems(config)
+        val configured = loadItems(config)
+        items = configured + AddedItems.missing(configured.keys, categories.keys, settings.defaultItemCapacity)
         validateItemCategories()
     }
 
